@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TabFlow - 智能标签页管理器"
+  },
+  "extDescription": {
+    "message": "专为多标签页用户打造：毫秒级模糊搜索、按域名智能分组、一键原生标签组、去重清理、休眠省内存与工作区快照。"
+  },
+  "actionTitle": {
+    "message": "TabFlow 标签页管理 (Alt+Shift+T)"
+  },
+  "commandOpen": {
+    "message": "打开 TabFlow 标签页管理器"
+  }
+}

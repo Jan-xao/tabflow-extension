@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "TabFlow - Smart Tab Manager"
+  },
+  "extDescription": {
+    "message": "Built for heavy tab users: instant search, domain grouping, native tab groups, deduplication, memory saver, and workspace snapshots."
+  },
+  "actionTitle": {
+    "message": "TabFlow Tab Manager (Alt+Shift+T)"
+  },
+  "commandOpen": {
+    "message": "Open TabFlow Tab Manager"
+  }
+}
