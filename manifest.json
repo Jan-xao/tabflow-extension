@@ -11,6 +11,9 @@
     "sidePanel",
     "alarms"
   ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -29,7 +32,8 @@
     "default_path": "popup.html?mode=sidepanel"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "commands": {
     "_execute_action": {

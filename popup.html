@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TabFlow 标签页管理</title>
+  <script src="theme-preload.js"></script>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
@@ -37,7 +38,7 @@
         <div class="view-tabs view-tabs-4" role="tablist">
           <button class="view-tab active" data-view="tabs" role="tab" aria-selected="true">标签</button>
           <button class="view-tab" data-view="groups" role="tab" aria-selected="false">分组</button>
-          <button class="view-tab" data-view="overview" role="tab" aria-selected="false">概览</button>
+          <button class="view-tab" data-view="overview" role="tab" aria-selected="false">统计</button>
           <button class="view-tab" data-view="snapshots" role="tab" aria-selected="false">快照</button>
         </div>
       </div>
@@ -60,7 +61,12 @@
               spellcheck="false"
               aria-label="搜索标签或筛选网站"
             />
-            <button id="clearSearchBtn" class="omni-clear-btn hidden" title="清空搜索与筛选 (Esc)" aria-label="清空搜索与筛选" type="button">×</button>
+            <button id="clearSearchBtn" class="omni-clear-btn hidden" title="清空搜索与筛选 (Esc)" aria-label="清空搜索与筛选" type="button">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
             <button id="domainFilterBtn" class="omni-dropdown-btn" type="button" title="按网站多选筛选" aria-haspopup="listbox" aria-expanded="false" aria-label="展开网站筛选">
               <svg class="caret-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="6 9 12 15 18 9"/>
@@ -84,34 +90,63 @@
         </div>
       </div>
       <div class="quick-actions">
-        <button id="dedupeBtn" class="pill-btn" title="关闭重复标签页">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-          <span>去重</span>
-          <span id="dupeBadge" class="mini-badge hidden">0</span>
+        <button id="dedupeBtn" class="pill-btn quick-action-btn" title="关闭重复标签页">
+          <span class="quick-action-left">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            <span>去重</span>
+          </span>
+          <span class="quick-action-right">
+            <span id="dupeBadge" class="mini-badge hidden">0</span>
+            <span id="dupeIdleText" class="quick-action-meta">无重复</span>
+          </span>
         </button>
-        <button id="discardBtn" class="pill-btn" title="休眠后台标签页以释放内存">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span>省内存</span>
-        </button>
-        <button id="staleBtn" class="pill-btn" title="筛选并清理长时间未访问的标签页">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>旧标签</span>
+        <button id="discardBtn" class="pill-btn quick-action-btn" title="休眠后台标签页以释放内存">
+          <span class="quick-action-left">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>省内存</span>
+          </span>
+          <span id="discardQuickCount" class="quick-action-meta">暂无</span>
         </button>
       </div>
       <div class="list-controls-row">
         <div class="list-controls-left">
-          <select id="groupSelect" class="sort-select group-select" title="归类方式" aria-label="归类方式">
-            <option value="none">平铺显示</option>
-            <option value="domain">按网站</option>
-            <option value="date">按日期</option>
-            <option value="status">按状态</option>
-          </select>
-          <select id="sortSelect" class="sort-select" title="排序方式" aria-label="排序方式">
-            <option value="default">默认顺序</option>
-            <option value="recent">最近访问</option>
-            <option value="oldest">最久未用</option>
-            <option value="title">按标题</option>
-          </select>
+          <div class="view-options-anchor" id="viewOptionsAnchor">
+            <button id="viewOptionsBtn" class="pill-btn view-options-btn" type="button" title="归类、排序与预览选项" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6"/>
+                <line x1="4" y1="12" x2="16" y2="12"/>
+                <line x1="4" y1="18" x2="12" y2="18"/>
+              </svg>
+              <span id="viewOptionsLabel">平铺显示</span>
+              <svg class="caret-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="view-options-popover hidden" id="viewOptionsPopover" role="dialog" aria-label="视图选项">
+              <div class="vo-section">
+                <div class="vo-label">归类方式</div>
+                <div class="vo-grid" role="radiogroup" aria-label="归类方式">
+                  <button type="button" class="vo-chip active" data-vo-group="none" role="radio" aria-checked="true">平铺显示</button>
+                  <button type="button" class="vo-chip" data-vo-group="domain" role="radio" aria-checked="false">按网站</button>
+                  <button type="button" class="vo-chip" data-vo-group="date" role="radio" aria-checked="false">按日期</button>
+                  <button type="button" class="vo-chip" data-vo-group="status" role="radio" aria-checked="false">按状态</button>
+                </div>
+              </div>
+              <div class="vo-section">
+                <div class="vo-label">排序方式</div>
+                <div class="vo-grid" role="radiogroup" aria-label="排序方式">
+                  <button type="button" class="vo-chip active" data-vo-sort="default" role="radio" aria-checked="true">默认顺序</button>
+                  <button type="button" class="vo-chip" data-vo-sort="recent" role="radio" aria-checked="false">最近访问</button>
+                  <button type="button" class="vo-chip" data-vo-sort="oldest" role="radio" aria-checked="false">最久未用</button>
+                  <button type="button" class="vo-chip" data-vo-sort="title" role="radio" aria-checked="false">按标题</button>
+                </div>
+              </div>
+              <div class="vo-toggle-row" id="voPreviewRow">
+                <span class="vo-toggle-label">卡片页面预览</span>
+                <button id="cardPreviewToggleBtn" class="vo-switch active" type="button" role="switch" aria-checked="true" aria-label="显示/隐藏卡片页面预览"></button>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="toolbar-right">
           <button id="multiSelectBtn" class="pill-btn control-multi-btn" title="开启多选模式进行批量操作">
@@ -166,7 +201,12 @@
 
     <div class="groups-toolbar hidden" id="groupsToolbar">
       <button id="groupsAutoBtn" class="mini-action-btn" type="button" title="将当前窗口同网站未分组标签一键分组">按网站智能分组</button>
-      <button id="groupsFlashBtn" class="mini-action-btn" type="button" title="逐张卡片快速归类未分组标签">⚡ 闪电归类</button>
+      <button id="groupsFlashBtn" class="mini-action-btn" type="button" title="逐张卡片快速归类未分组标签">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>闪电归类</span>
+      </button>
       <button id="ungroupBtn" class="mini-action-btn danger" type="button" title="解散当前窗口所有原生标签组">全部解散</button>
     </div>
 
@@ -183,23 +223,25 @@
       </div>
     </div>
 
-    <div class="sub-bar hidden" id="staleBar">
+    <div class="sub-bar hidden" id="discardBar">
       <div class="sub-bar-left">
-        <span>未访问超过</span>
-        <select id="staleHoursSelect" class="mini-select" aria-label="未访问时间阈值">
-          <option value="24">24 小时</option>
-          <option value="72" selected>3 天</option>
-          <option value="168">7 天</option>
+        <select id="discardMinutesSelect" class="mini-select" aria-label="闲置时间筛选">
+          <option value="0">全部后台</option>
+          <option value="30">30 分钟+</option>
+          <option value="120">2 小时+</option>
+          <option value="360">6 小时+</option>
         </select>
-        <span id="staleCountText" class="count-pill">0 个</span>
+        <span id="discardCountText" class="count-pill">可休眠 0 个</span>
       </div>
       <div class="sub-bar-actions">
-        <button id="cleanStaleConfirmBtn" class="mini-action-btn danger">清理</button>
-        <button id="cleanStaleCancelBtn" class="mini-action-btn">取消</button>
+        <button id="discardConfirmBtn" class="mini-action-btn primary-outline">确认休眠 (0)</button>
+        <button id="discardCancelBtn" class="mini-action-btn">取消</button>
       </div>
     </div>
 
-    <div class="sub-bar hidden" id="batchBar">
+    <main class="content" id="contentList" tabindex="0" role="listbox" aria-label="标签页列表"></main>
+
+    <div class="sub-bar sub-bar-bottom hidden" id="batchBar">
       <div class="sub-bar-left">
         <span id="batchCountText" class="count-pill">已选 0 项</span>
         <button id="batchSelectAllBtn" class="mini-action-btn">全选</button>
@@ -213,8 +255,6 @@
         <button id="batchExitBtn" class="mini-action-btn">退出</button>
       </div>
     </div>
-
-    <main class="content" id="contentList" tabindex="0" role="listbox" aria-label="标签页列表"></main>
 
     <div class="snapshot-bar hidden" id="snapshotBar">
       <input id="snapshotNameInput" type="text" maxlength="15" placeholder="输入工作区名称（最多15字）" />
@@ -254,7 +294,12 @@
       <div class="modal-card modal-card-sm">
         <div class="modal-header">
           <h2>添加到工作区快照</h2>
-          <button id="closeSnapshotModalBtn" class="modal-close-btn" aria-label="关闭弹窗">×</button>
+          <button id="closeSnapshotModalBtn" class="modal-close-btn" aria-label="关闭弹窗" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
         </div>
         <div class="modal-body">
           <div class="view-tabs snapshot-modal-tabs" role="tablist">
@@ -282,12 +327,17 @@
       <div class="modal-card modal-card-sm">
         <div class="modal-header">
           <h2>Chrome 标签分组</h2>
-          <button id="closeGroupModalBtn" class="modal-close-btn" aria-label="关闭弹窗">×</button>
+          <button id="closeGroupModalBtn" class="modal-close-btn" aria-label="关闭弹窗" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
         </div>
         <div class="modal-body">
           <div class="view-tabs group-modal-tabs" role="tablist">
             <button type="button" class="view-tab active" data-group-mode="new" role="tab" aria-selected="true">新建分组</button>
-            <button type="button" class="view-tab" data-group-mode="append" role="tab" aria-selected="false">加入已有</button>
+            <button type="button" class="view-tab" data-group-mode="append" role="tab" aria-selected="false">移入已有</button>
           </div>
           <span class="field-hint" id="groupModalHint">已选择 0 个标签页</span>
           <div id="groupNewFields" class="settings-section">
@@ -325,7 +375,12 @@
       <div class="modal-card modal-card-sm">
         <div class="modal-header">
           <h2 id="confirmDeleteTitle">确认删除快照</h2>
-          <button id="closeDeleteModalBtn" class="modal-close-btn" aria-label="关闭弹窗">×</button>
+          <button id="closeDeleteModalBtn" class="modal-close-btn" aria-label="关闭弹窗" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
         </div>
         <div class="modal-body">
           <p class="confirm-delete-text" id="confirmDeleteText">确定要删除该快照吗？删除后无法恢复。</p>
@@ -341,7 +396,12 @@
       <div class="modal-card">
         <div class="modal-header">
           <h2>偏好与自动化设置</h2>
-          <button id="closeSettingsBtn" class="modal-close-btn" aria-label="关闭设置">×</button>
+          <button id="closeSettingsBtn" class="modal-close-btn" aria-label="关闭设置" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
         </div>
         <div class="modal-body">
           <div class="settings-section theme-settings-section">
@@ -356,7 +416,11 @@
             <div class="form-field">
               <span class="field-label">主题配色</span>
               <div class="theme-palette-grid" id="themePaletteGrid" role="radiogroup" aria-label="主题配色">
-                <button type="button" class="palette-swatch active" data-palette="green" title="森系绿">
+                <button type="button" class="palette-swatch active" data-palette="mono" title="极简黑白">
+                  <span class="swatch-dot" style="background:#18181b"></span>
+                  <span>极简黑白</span>
+                </button>
+                <button type="button" class="palette-swatch" data-palette="green" title="森系绿">
                   <span class="swatch-dot" style="background:#1e8759"></span>
                   <span>森系绿</span>
                 </button>
@@ -375,10 +439,6 @@
                 <button type="button" class="palette-swatch" data-palette="sakura" title="樱花粉">
                   <span class="swatch-dot" style="background:#db5a8c"></span>
                   <span>樱花粉</span>
-                </button>
-                <button type="button" class="palette-swatch" data-palette="mono" title="极简黑白">
-                  <span class="swatch-dot" style="background:#18181b"></span>
-                  <span>极简黑白</span>
                 </button>
               </div>
             </div>
@@ -427,6 +487,13 @@
                 <span class="check-desc">为休眠、播放中与固定标签展示轻柔动态小图标</span>
               </div>
             </label>
+            <label class="form-check-card">
+              <input type="checkbox" id="enableTabPreviewCheckbox" checked />
+              <div class="check-text">
+                <span class="check-title">卡片与闪电归类页面缩略图预览</span>
+                <span class="check-desc" id="tabPreviewPermHint">浏览网页时自动缓存轻量截图，卡片与闪电归类可直接查看页面画面</span>
+              </div>
+            </label>
           </div>
 
           <div class="shortcut-box">
@@ -440,6 +507,6 @@
       </div>
     </div>
   </div>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
